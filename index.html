@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantZ Week 3: Fixed Income & Interest Rate Modeling | Fall 2025</title>
+    <link rel="stylesheet" href="week3-styles.css">
+    <!-- Professional Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+    <!-- Performance monitoring -->
+    <script>
+        window.QuantZPerformance = {
+            startTime: Date.now(),
+            metrics: {}
+        };
+    </script>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="QuantZ 4K.png" alt="QuantZ Logo" class="logo">
+            <div class="header-text">
+                <h1>QuantZ Fall 2025 - Week 3</h1>
+                <p class="subtitle">Fixed Income & Interest Rate Modeling</p>
+            </div>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#welcome">Welcome Back</a></li>
+                <li><a href="#term-structure">Term Structure</a></li>
+                <li><a href="#ir-derivatives">IR Derivatives</a></li>
+                <li><a href="#short-rate">Short-Rate Models</a></li>
+                <li><a href="#xva">Risk/XVA</a></li>
+                <li><a href="#practice">Practice</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Fixed Income Dashboard -->
+        <section id="analytics-dashboard" class="section">
+            <h2>Fixed Income Dashboard</h2>
+            <div class="data-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="curve-level">--</div>
+                    <div class="metric-label">Curve Level (10Y)</div>
+                    <div class="status-indicator status-success">
+                        <span>●</span> Live
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="curve-slope">--</div>
+                    <div class="metric-label">Slope (2s10s)</div>
+                    <div class="status-indicator status-warning">
+                        <span>●</span> Updated
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="irr-risk">--</div>
+                    <div class="metric-label">IRR Risk (DV01/$1mm)</div>
+                    <div class="status-indicator status-success">
+                        <span>●</span> Active
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="credit-spread">--</div>
+                    <div class="metric-label">Credit Spread (Toy)</div>
+                    <div class="status-indicator status-error">
+                        <span>●</span> Monitor
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Welcome Back Section (Week 3 Focus) -->
+        <section id="welcome" class="section">
+            <h2>Welcome Back - From Equity Derivatives to Fixed Income</h2>
+            <div class="welcome-grid">
+                <div class="welcome-card">
+                    <h3>From Week 2 to Week 3</h3>
+                    <p>Week 2 built stochastic pricing and risk foundations on equity-style derivatives. Week 3 applies those pillars to interest rates: discounting, forwards, and fixed income risk.</p>
+                    <ul>
+                        <li><strong>Risk-Neutral Discounting:</strong> From equity to OIS/IBOR curves</li>
+                        <li><strong>Stochastic Processes:</strong> Now for short-rate dynamics (Vasicek/CIR)</li>
+                        <li><strong>Greeks → Sensitivities:</strong> Vega → DV01/PV01, key-rate DV01</li>
+                    </ul>
+                </div>
+                <div class="welcome-card">
+                    <h3>Fixed Income Toolkit</h3>
+                    <p>Curve construction, FRA/Swap pricing, caps/floors via Black/Normal models, and XVA overlays for trading reality.</p>
+                    <ul>
+                        <li><strong>Term Structure:</strong> Deposits → FRAs → Swaps bootstrapping</li>
+                        <li><strong>IR Derivatives:</strong> Swaps, caps, floors with advanced analytics</li>
+                        <li><strong>Risk/XVA:</strong> DV01, key-rate DV01, and exposure-based adjustments</li>
+                    </ul>
+                </div>
+                <div class="welcome-card">
+                    <h3>Real-World Application</h3>
+                    <p>Build, visualize, and stress test curves, price swaps/caps/floors, and compute FI risk the way top fixed income desks operate.</p>
+                    <ul>
+                        <li><strong>Curve Scenarios:</strong> Level, steepener, flattener shocks</li>
+                        <li><strong>IR Risk:</strong> Bucketed/Key-rate DV01</li>
+                        <li><strong>XVA:</strong> Exposure profiles with hazard/recovery inputs</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exotic Options Section -->
+        <section id="exotic-options" class="section">
+            <h2>Exotic Options & Complex Derivatives</h2>
+            
+            <div class="pillar-container">
+                <h3>Asian Options</h3>
+                <p>Path-dependent options where payoff depends on the average price of the underlying asset over a specified period.</p>
+                
+                <div class="concept-explanation">
+                    <div class="concept-text">
+                        <h4>Mathematical Foundation</h4>
+                        <p>Asian options reduce volatility risk by averaging prices, making them cheaper than European options with similar strikes. Popular in commodity and FX markets.</p>
+                        
+                        <h4>Types & Applications</h4>
+                        <ul>
+                            <li><strong>Arithmetic Average:</strong> Simple mean of observed prices</li>
+                            <li><strong>Geometric Average:</strong> Geometric mean, analytically tractable</li>
+                            <li><strong>Floating Strike:</strong> Strike equals average, payoff is spot minus average</li>
+                        </ul>
+                    </div>
+                    <div class="interactive-demo">
+                        <h4>Asian Option Pricer</h4>
+                        <div class="professional-card">
+                            <div class="form-group">
+                                <label for="asian-spot" class="form-label">Current Price ($)</label>
+                                <input type="number" id="asian-spot" value="100" step="0.01" class="form-input" placeholder="100.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="asian-strike" class="form-label">Strike Price ($)</label>
+                                <input type="number" id="asian-strike" value="100" step="0.01" class="form-input" placeholder="100.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="asian-observations" class="form-label">Observation Points</label>
+                                <input type="number" id="asian-observations" value="12" step="1" min="2" max="252" class="form-input" placeholder="12">
+                                <small class="text-muted">Number of averaging points (2-252)</small>
+                            </div>
+                            <button id="price-asian-option" class="btn-primary">
+                                <span class="loading-spinner" style="display: none;"></span>
+                                Calculate Asian Option Price
+                            </button>
+                        </div>
+                        <div id="asian-result" class="result-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pillar-container">
+                <h3>Barrier Options</h3>
+                <p>Options that activate or deactivate when the underlying asset crosses predetermined price levels.</p>
+                
+                <div class="concept-explanation">
+                    <div class="concept-text">
+                        <h4>Barrier Mechanisms</h4>
+                        <p>Barrier options provide cost-effective hedging by incorporating knock-in/knock-out features. They're widely used in structured products and FX markets for capital protection.</p>
+                        
+                        <h4>Types & Strategies</h4>
+                        <ul>
+                            <li><strong>Knock-Out:</strong> Option expires worthless if barrier is breached</li>
+                            <li><strong>Knock-In:</strong> Option activates only if barrier is touched</li>
+                            <li><strong>Up-and-Out:</strong> Barrier above current price, option dies if crossed</li>
+                            <li><strong>Down-and-In:</strong> Barrier below current price, option activates if touched</li>
+                        </ul>
+                    </div>
+                    <div class="interactive-demo">
+                        <h4>Barrier Option Analyzer</h4>
+                        <div class="pricing-controls">
+                            <div class="control-group">
+                                <label for="barrier-spot">Current Price ($):</label>
+                                <input type="number" id="barrier-spot" value="100" step="0.01">
+                            </div>
+                            <div class="control-group">
+                                <label for="barrier-level">Barrier Level ($):</label>
+                                <input type="number" id="barrier-level" value="110" step="0.01">
+                            </div>
+                            <div class="control-group">
+                                <label for="barrier-type">Barrier Type:</label>
+                                <select id="barrier-type">
+                                    <option value="up-out">Up-and-Out</option>
+                                    <option value="down-out">Down-and-Out</option>
+                                    <option value="up-in">Up-and-In</option>
+                                    <option value="down-in">Down-and-In</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="barrier-rebate">Rebate ($):</label>
+                                <input type="number" id="barrier-rebate" value="5" step="0.01" min="0">
+                            </div>
+                            <button id="analyze-barrier">Analyze Barrier Option</button>
+                        </div>
+                        <div id="barrier-result" class="result-display"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pillar-container">
+                <h3>Lookback Options</h3>
+                <p>Path-dependent options that allow holders to "look back" and exercise at the most favorable price during the option's life.</p>
+                
+                <div class="concept-explanation">
+                    <div class="concept-text">
+                        <h4>Perfect Hindsight Pricing</h4>
+                        <p>Lookback options eliminate timing risk by automatically selecting optimal exercise prices. They represent the theoretical maximum value of perfect market timing.</p>
+                        
+                        <div class="formula-container">
+                            <h4>Payoff Structures</h4>
+                            <div class="math-formula">
+                                <p><strong>Fixed Strike:</strong> max(S_max - K, 0) for calls</p>
+                                <p><strong>Floating Strike:</strong> S_T - S_min for calls</p>
+                            </div>
+                            <p class="formula-explanation">S_max/S_min = maximum/minimum price observed during option life</p>
+                        </div>
+                    </div>
+                    <div class="interactive-demo">
+                        <h4>Lookback Option Simulator</h4>
+                        <div class="pricing-controls">
+                            <div class="control-group">
+                                <label for="lookback-spot">Current Price ($):</label>
+                                <input type="number" id="lookback-spot" value="100" step="0.01">
+                            </div>
+                            <div class="control-group">
+                                <label for="lookback-strike">Strike Price ($):</label>
+                                <input type="number" id="lookback-strike" value="100" step="0.01">
+                            </div>
+                            <div class="control-group">
+                                <label for="lookback-type">Option Type:</label>
+                                <select id="lookback-type">
+                                    <option value="fixed-call">Fixed Strike Call</option>
+                                    <option value="fixed-put">Fixed Strike Put</option>
+                                    <option value="floating-call">Floating Strike Call</option>
+                                    <option value="floating-put">Floating Strike Put</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="lookback-paths">Simulation Paths:</label>
+                                <input type="number" id="lookback-paths" value="1000" step="100" min="100" max="10000">
+                            </div>
+                            <button id="simulate-lookback">Simulate Lookback</button>
+                        </div>
+                        <div id="lookback-result" class="result-display"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Removed non-FI Week 2 content to focus solely on Fixed Income for Week 3 -->
+
+        <!-- Term Structure & Curve Building (Week 3) -->
+        <section id="term-structure" class="section">
+            <h2>Term Structure & Curve Building</h2>
+            <div class="framework-container">
+                <h3>Yield Curve Inputs</h3>
+                <p>Bootstrap a zero-coupon curve from deposits, FRAs, and vanilla interest rate swaps.</p>
+                <div class="application-container">
+                    <div class="option-pricing-demo">
+                        <div class="pricing-inputs">
+                            <h4>Market Instruments</h4>
+                            <div class="control-group">
+                                <label for="curve-type">Curve Type:</label>
+                                <select id="curve-type">
+                                    <option value="OIS">OIS (Discount)</option>
+                                    <option value="IBOR" selected>IBOR (Forward)</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="interpolation">Interpolation:</label>
+                                <select id="interpolation">
+                                    <option value="linear-zeros" selected>Linear in Zero Rates</option>
+                                    <option value="linear-df">Linear in Discount Factors</option>
+                                    <option value="cubic-zeros">Cubic Spline (Zeros)</option>
+                                </select>
+                            </div>
+                            <div class="control-group">
+                                <label for="deposits">Deposits (tenor, rate %; comma-separated):</label>
+                                <input type="text" id="deposits" value="1M:5.10, 3M:5.20, 6M:5.30">
+                            </div>
+                            <div class="control-group">
+                                <label for="fras">FRAs (e.g., 1x4=5.35; comma-separated):</label>
+                                <input type="text" id="fras" value="1x4=5.35, 3x6=5.45">
+                            </div>
+                            <div class="control-group">
+                                <label for="swaps">Par Swaps (tenor, rate %; comma-separated):</label>
+                                <input type="text" id="swaps" value="1Y:5.40, 2Y:5.30, 3Y:5.20, 5Y:5.00, 10Y:4.80">
+                            </div>
+                            <div class="control-group">
+                                <label for="daycount">Day Count:</label>
+                                <select id="daycount">
+                                    <option value="ACT/360">ACT/360</option>
+                                    <option value="30/360">30/360</option>
+                                    <option value="ACT/365">ACT/365</option>
+                                </select>
+                            </div>
+                            <button id="build-curve">Build Curve</button>
+                            <button id="export-curve">Export CSV</button>
+                        </div>
+                        <div class="pricing-results">
+                            <div id="curve-summary" class="result-card"></div>
+                            <div id="curve-plot" class="plot-container"></div>
+                            <div id="forward-plot" class="plot-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interest Rate Derivatives (Week 3) -->
+        <section id="ir-derivatives" class="section">
+            <h2>Interest Rate Derivatives: Swaps, Caps, Floors</h2>
+            <div class="application-container">
+                <h3>Swap Pricer</h3>
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>Swap Parameters</h4>
+                        <div class="control-group">
+                            <label for="swap-notional">Notional:</label>
+                            <input type="number" id="swap-notional" value="1000000" step="1000">
+                        </div>
+                        <div class="control-group">
+                            <label for="swap-fixed-rate">Fixed Rate (%):</label>
+                            <input type="number" id="swap-fixed-rate" value="5.20" step="0.01">
+                        </div>
+                        <div class="control-group">
+                            <label for="swap-tenor">Tenor (years):</label>
+                            <input type="number" id="swap-tenor" value="5" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="swap-frequency">Fixed Leg Frequency:</label>
+                            <select id="swap-frequency">
+                                <option value="Annual">Annual</option>
+                                <option value="Semiannual" selected>Semiannual</option>
+                                <option value="Quarterly">Quarterly</option>
+                            </select>
+                        </div>
+                        <button id="price-swap">Price Swap</button>
+                        <button id="compute-swap-risk">Key-Rate DV01</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="swap-result" class="result-card"></div>
+                        <div id="swap-greeks" class="result-card"></div>
+                        <div id="swap-krdv01" class="result-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="application-container">
+                <h3>Caps and Floors (Black Model)</h3>
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>Instrument Parameters</h4>
+                        <div class="control-group">
+                            <label for="vol-model">Vol Model:</label>
+                            <select id="vol-model">
+                                <option value="black" selected>Black</option>
+                                <option value="normal">Normal (Bachelier)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="cap-notional">Notional:</label>
+                            <input type="number" id="cap-notional" value="1000000" step="1000">
+                        </div>
+                        <div class="control-group">
+                            <label for="cap-strike">Strike (%):</label>
+                            <input type="number" id="cap-strike" value="5.50" step="0.01">
+                        </div>
+                        <div class="control-group">
+                            <label for="cap-tenor">Tenor (years):</label>
+                            <input type="number" id="cap-tenor" value="3" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="cap-vol">Volatility (%):</label>
+                            <input type="number" id="cap-vol" value="25" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="term-vols">Term Vols (% per tenor; comma-separated):</label>
+                            <input type="text" id="term-vols" value="1Y:24,2Y:23,3Y:22">
+                        </div>
+                        <button id="price-cap">Price Cap</button>
+                        <button id="price-floor">Price Floor</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="capfloor-result" class="result-card"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="application-container">
+                <h3>FRA Pricer</h3>
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>FRA Parameters</h4>
+                        <div class="control-group">
+                            <label for="fra-spec">Spec (start x end months, e.g., 3x6):</label>
+                            <input type="text" id="fra-spec" value="3x6">
+                        </div>
+                        <div class="control-group">
+                            <label for="fra-notional">Notional:</label>
+                            <input type="number" id="fra-notional" value="1000000" step="1000">
+                        </div>
+                        <button id="price-fra">Price FRA</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="fra-result" class="result-card"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Short-Rate Models (Week 3) -->
+        <section id="short-rate" class="section">
+            <h2>Short-Rate Models: Vasicek and CIR</h2>
+            <div class="application-container">
+                <h3>Simulations</h3>
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <div class="control-group">
+                            <label for="v-kappa">κ (mean reversion):</label>
+                            <input type="number" id="v-kappa" value="0.5" step="0.05">
+                        </div>
+                        <div class="control-group">
+                            <label for="v-theta">θ (long-run mean, %):</label>
+                            <input type="number" id="v-theta" value="3.0" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="v-sigma">σ (vol of rate, %):</label>
+                            <input type="number" id="v-sigma" value="1.0" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="v-steps">Steps:</label>
+                            <input type="number" id="v-steps" value="252" step="1">
+                        </div>
+                        <button id="simulate-vasicek">Simulate Vasicek</button>
+                        <button id="simulate-cir">Simulate CIR</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="short-rate-plot" class="plot-container"></div>
+                        <div id="zc-prices" class="result-card"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Risk/XVA (Week 3) -->
+        <section id="xva" class="section">
+            <h2>Risk and XVA Extensions</h2>
+            <div class="application-container">
+                <h3>CVA/DVA/FVA Estimators</h3>
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <div class="control-group">
+                            <label for="xva-hazard">Counterparty Hazard Rate (%):</label>
+                            <input type="number" id="xva-hazard" value="1.5" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="xva-recovery">Recovery Rate (%):</label>
+                            <input type="number" id="xva-recovery" value="40" step="1">
+                        </div>
+                        <div class="control-group">
+                            <label for="xva-spread">Funding Spread (%):</label>
+                            <input type="number" id="xva-spread" value="0.5" step="0.1">
+                        </div>
+                        <button id="compute-xva">Compute XVA</button>
+                        <button id="simulate-exposure">Simulate Exposure</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="xva-result" class="result-card"></div>
+                        <div id="exposure-plot" class="plot-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practical Applications Section -->
+        <section id="applications" class="section">
+            <h2>Practical Applications</h2>
+            
+            <div class="application-container">
+                <h3>Option Pricing Example</h3>
+                <p>Step-by-step walkthrough of European call option pricing using the binomial model.</p>
+                
+                <div class="option-pricing-demo">
+                    <div class="pricing-inputs">
+                        <h4>Option Parameters</h4>
+                        <div class="control-group">
+                            <label for="option-spot">Current Stock Price ($):</label>
+                            <input type="number" id="option-spot" value="100" step="0.01">
+                        </div>
+                        <div class="control-group">
+                            <label for="option-strike">Strike Price ($):</label>
+                            <input type="number" id="option-strike" value="105" step="0.01">
+                        </div>
+                        <div class="control-group">
+                            <label for="option-time">Time to Expiry (years):</label>
+                            <input type="number" id="option-time" value="0.25" step="0.01">
+                        </div>
+                        <div class="control-group">
+                            <label for="option-rate">Risk-Free Rate (%):</label>
+                            <input type="number" id="option-rate" value="5" step="0.1">
+                        </div>
+                        <div class="control-group">
+                            <label for="option-vol">Volatility (%):</label>
+                            <input type="number" id="option-vol" value="20" step="1">
+                        </div>
+                        <button id="price-option">Price Option</button>
+                    </div>
+                    <div class="pricing-results">
+                        <div id="option-price-result" class="result-card"></div>
+                        <div id="black-scholes-comparison" class="result-card"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="application-container">
+                <h3>Portfolio Hedging & Greeks</h3>
+                <p>Understanding how option Greeks measure risk sensitivities and enable dynamic hedging.</p>
+                
+                <div class="greeks-container">
+                    <div class="greeks-grid">
+                        <div class="greek-card">
+                            <h4>Delta (Δ)</h4>
+                            <div id="delta-formula" class="math-formula"></div>
+                            <p>Price sensitivity to underlying asset changes</p>
+                        </div>
+                        <div class="greek-card">
+                            <h4>Gamma (Γ)</h4>
+                            <div id="gamma-formula" class="math-formula"></div>
+                            <p>Rate of change of delta</p>
+                        </div>
+                        <div class="greek-card">
+                            <h4>Theta (Θ)</h4>
+                            <div id="theta-formula" class="math-formula"></div>
+                            <p>Time decay of option value</p>
+                        </div>
+                        <div class="greek-card">
+                            <h4>Vega (ν)</h4>
+                            <div id="vega-formula" class="math-formula"></div>
+                            <p>Sensitivity to volatility changes</p>
+                        </div>
+                    </div>
+                    
+                    <div class="hedging-simulator">
+                        <h4>Delta Hedging Simulator</h4>
+                        <div class="hedging-controls">
+                            <div class="control-group">
+                                <label for="hedge-spot">Initial Stock Price ($):</label>
+                                <input type="number" id="hedge-spot" value="100" step="0.01">
+                            </div>
+                            <div class="control-group">
+                                <label for="hedge-options">Options Position:</label>
+                                <input type="number" id="hedge-options" value="100" step="1">
+                            </div>
+                            <div class="control-group">
+                                <label for="hedge-frequency">Rehedge Frequency:</label>
+                                <select id="hedge-frequency">
+                                    <option value="daily">Daily</option>
+                                    <option value="hourly">Hourly</option>
+                                    <option value="continuous">Continuous</option>
+                                </select>
+                            </div>
+                            <button id="simulate-hedging">Simulate Hedging</button>
+                        </div>
+                        <div id="hedging-plot" class="plot-container"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Numerical Methods Section -->
+        <section id="numerical" class="section">
+            <h2>Numerical Methods Overview</h2>
+            
+            <div class="methods-container">
+                <h3>Monte Carlo Simulation</h3>
+                <p>Using random sampling to solve complex financial problems that lack analytical solutions.</p>
+                
+                <div class="monte-carlo-demo">
+                    <div class="mc-controls">
+                        <div class="control-group">
+                            <label for="mc-simulations">Number of Simulations:</label>
+                            <input type="number" id="mc-simulations" value="10000" min="1000" max="100000" step="1000">
+                        </div>
+                        <div class="control-group">
+                            <label for="mc-option-type">Option Type:</label>
+                            <select id="mc-option-type">
+                                <option value="european-call">European Call</option>
+                                <option value="european-put">European Put</option>
+                                <option value="asian-call">Asian Call</option>
+                                <option value="barrier-call">Barrier Call</option>
+                            </select>
+                        </div>
+                        <button id="run-monte-carlo">Run Monte Carlo</button>
+                    </div>
+                    <div id="monte-carlo-result" class="result-display"></div>
+                    <div id="monte-carlo-plot" class="plot-container"></div>
+                </div>
+            </div>
+
+            <div class="methods-container">
+                <h3>PDE Methods & Linear Algebra</h3>
+                <p>Finite difference methods for solving the Black-Scholes PDE and linear algebra for risk models.</p>
+                
+                <div class="pde-demo">
+                    <div class="pde-explanation">
+                        <h4>Black-Scholes PDE</h4>
+                        <div id="black-scholes-pde" class="math-formula"></div>
+                        <p>The fundamental partial differential equation governing option prices.</p>
+                    </div>
+                    <div class="efficiency-note">
+                        <h4>Computational Efficiency</h4>
+                        <p>In quantitative finance, computational speed directly translates to trading edge:</p>
+                        <ul>
+                            <li><strong>Latency:</strong> Microsecond advantages in high-frequency trading</li>
+                            <li><strong>Scalability:</strong> Processing thousands of instruments simultaneously</li>
+                            <li><strong>Memory:</strong> Efficient data structures for real-time calculations</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Microstructure Section -->
+        <section id="microstructure" class="section">
+            <h2>Market Microstructure & Reality Check</h2>
+            
+            <div class="microstructure-container">
+                <h3>How Prices Evolve in Real Markets</h3>
+                <p>Understanding the gap between theoretical models and actual market behavior.</p>
+                
+                <div class="reality-factors">
+                    <div class="factor-card">
+                        <h4>Liquidity</h4>
+                        <p>The ease of buying/selling without affecting price</p>
+                        <ul>
+                            <li>Market depth and order book dynamics</li>
+                            <li>Impact of large trades on prices</li>
+                            <li>Liquidity risk in volatile markets</li>
+                        </ul>
+                    </div>
+                    <div class="factor-card">
+                        <h4>Bid-Ask Spreads</h4>
+                        <p>The cost of immediacy in trading</p>
+                        <ul>
+                            <li>Market maker compensation</li>
+                            <li>Inventory risk and adverse selection</li>
+                            <li>Spread dynamics across different assets</li>
+                        </ul>
+                    </div>
+                    <div class="factor-card">
+                        <h4>Slippage</h4>
+                        <p>The difference between expected and actual execution prices</p>
+                        <ul>
+                            <li>Market impact of large orders</li>
+                            <li>Timing risk in volatile conditions</li>
+                            <li>Implementation shortfall</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="microstructure-simulator">
+                    <h4>Order Book Simulator</h4>
+                    <div class="orderbook-controls">
+                        <div class="control-group">
+                            <label for="order-size">Order Size:</label>
+                            <input type="number" id="order-size" value="1000" step="100">
+                        </div>
+                        <div class="control-group">
+                            <label for="market-volatility">Market Volatility:</label>
+                            <input type="range" id="market-volatility" min="0.1" max="2" step="0.1" value="1">
+                        </div>
+                        <button id="simulate-order">Simulate Order</button>
+                    </div>
+                    <div id="orderbook-plot" class="plot-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Case Studies Section -->
+        <section id="case-studies" class="section">
+            <h2>Case Studies & Historical Anecdotes</h2>
+            
+            <div class="case-study-container">
+                <h3>Fixed Income Case Studies</h3>
+                <p>Historical rate shocks and funding stresses that shaped modern FI risk practice.</p>
+                
+                <div class="case-studies-grid">
+                    <div class="case-study-card">
+                        <h4>Taper Tantrum (2013)</h4>
+                        <div class="case-details">
+                            <p><strong>Event:</strong> Fed taper guidance drove a rapid rise in yields</p>
+                            <p><strong>Impact:</strong> Large negative bond returns; curve bear steepening</p>
+                            <p><strong>Lesson:</strong> Duration concentration and convexity risk management</p>
+                        </div>
+                        <button class="case-study-btn" data-case="ltcm">Explore</button>
+                    </div>
+                    
+                    <div class="case-study-card">
+                        <h4>LIBOR-OIS Spread Blowout (2008)</h4>
+                        <div class="case-details">
+                            <p><strong>Event:</strong> Interbank funding stress widened LIBOR-OIS basis</p>
+                            <p><strong>Impact:</strong> Discounting vs forwarding split; collateralization effects</p>
+                            <p><strong>Lesson:</strong> Multi-curve frameworks and basis risk management</p>
+                        </div>
+                        <button class="case-study-btn" data-case="cip">Explore</button>
+                    </div>
+                    
+                    <div class="case-study-card">
+                        <h4>Yield Curve Inversion Episodes</h4>
+                        <div class="case-details">
+                            <p><strong>Event:</strong> 2s10s spread turned negative</p>
+                            <p><strong>Impact:</strong> Recession signals; curve trades and hedging shifts</p>
+                            <p><strong>Lesson:</strong> Key-rate DV01 and slope risk</p>
+                        </div>
+                        <button class="case-study-btn" data-case="flash">Explore</button>
+                    </div>
+                </div>
+                
+                <div id="case-study-detail" class="case-study-detail hidden">
+                    <div id="case-study-content"></div>
+                    <div id="case-study-simulation" class="plot-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Problems Section -->
+        <section id="practice" class="section">
+            <h2>Practice Problems</h2>
+            <p>Test your understanding of quantitative finance fundamentals with these interactive problems.</p>
+            
+            <div class="practice-container">
+                <div class="problem-controls">
+                    <button id="generate-problem">New Problem</button>
+                    <div class="difficulty-selector">
+                        <label>Difficulty:</label>
+                        <select id="problem-difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="topic-selector">
+                        <label>Topic:</label>
+                        <select id="problem-topic">
+                            <option value="all">All Topics</option>
+                            <option value="arbitrage">No-Arbitrage</option>
+                            <option value="pricing">Risk-Neutral Pricing</option>
+                            <option value="stochastic">Stochastic Processes</option>
+                            <option value="options">Option Pricing</option>
+                            <option value="greeks">Greeks & Hedging</option>
+                            <option value="volatility">Volatility Modeling</option>
+                            <option value="exotic">Exotic Options</option>
+                            <option value="portfolio">Portfolio Theory</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="problem-container">
+                    <div id="problem-statement" class="problem-text">
+                        <p>Click "New Problem" to generate a practice problem.</p>
+                    </div>
+                    
+                    <div class="solution-input">
+                        <label for="answer-input">Your Answer:</label>
+                        <input type="number" id="answer-input" step="0.0001" placeholder="Enter your answer...">
+                        <button id="check-answer">Check Answer</button>
+                    </div>
+                    
+                    <div id="problem-feedback" class="feedback hidden">
+                        <div id="feedback-message"></div>
+                        <div id="explanation" class="explanation"></div>
+                    </div>
+                </div>
+                
+                <div class="problem-history">
+                    <h3>Problem History</h3>
+                    <div id="problem-history-list" class="history-list">
+                        <p>Your solved problems will appear here.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <img src="QuantZ 4K.png" alt="QuantZ Logo" class="footer-logo-img">
+                <p>QuantZ | Premier Quantitative Finance Club at Michigan State University</p>
+                <p class="week-info">Fall 2025 - Week 3: Fixed Income & Interest Rate Modeling</p>
+            </div>
+            <div class="footer-links">
+                <h3>Quick Navigation</h3>
+                <ul>
+                    <li><a href="#welcome">Welcome Back</a></li>
+                    <li><a href="#exotic-options">Exotic Options</a></li>
+                    <li><a href="#volatility">Volatility Modeling</a></li>
+                    <li><a href="#credit-risk">Credit Risk</a></li>
+                    <li><a href="#portfolio-theory">Portfolio Theory</a></li>
+                    <li><a href="#algorithmic-trading">Algorithmic Trading</a></li>
+                    <li><a href="#risk-management">Risk Management</a></li>
+                    <li><a href="#advanced-case-studies">Advanced Cases</a></li>
+                    <li><a href="#practice">Practice</a></li>
+                </ul>
+            </div>
+            <div class="footer-copyright">
+                <h3>About</h3>
+                <p>&copy; 2025 QuantZ. All rights reserved.</p>
+                <p>Educational content for quantitative finance learning.</p>
+                <p>Copyright Shashank Raj - <a href="https://github.com/shashoriginal" target="_blank" style="color: #0f3460;">GitHub</a></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="week3-script.js"></script>
+</body>
+</html>
